@@ -8,6 +8,6 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface EngineEvaluationRepository  {
     Optional<EngineEvaluation> findById(Integer id);
-    @Query("SELECT e FROM EngineEvaluation")
+    @Query("SELECT e FROM EngineEvaluation e")
     List<EngineEvaluation> findByMatchId(Integer matchId);
 }
