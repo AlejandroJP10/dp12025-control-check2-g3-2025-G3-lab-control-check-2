@@ -210,3 +210,17 @@ INSERT INTO chess_event_matches (chess_event_id, matches_id) VALUES
     (202, 304),
     (203, 305),
     (201, 306);
+
+INSERT INTO commentary(id, title, content, player_id, match_id, created_at) VALUES
+    (1, 'What a fault of White!', 'In the middlegame, White missed a critical tactical sequence.', 4, 5, '2024-01-10 15:23:00'),
+    (2, 'A promising set of final moves', 'The endgame technique needs refinement, especially king activity.', 5, 5, '2024-01-11 12:01:00');
+
+INSERT INTO engine_evaluation(id, depth, mate_in, match_id,move) VALUES 
+    (1, 28, NULL, 5, 14),
+    (2, 32, 4, 5, 23);
+-- Updating finish times to reflect completed matches for testing
+UPDATE chess_match SET finish = '2025-02-06 10:20:00' WHERE id = 302; -- pierde 4 (F1)
+UPDATE chess_match SET finish = '2025-02-08 10:15:00' WHERE id = 306; -- pierde 4 (F1)
+UPDATE chess_match SET finish = '2025-02-07 10:35:00' WHERE id = 303; -- pierde 5 (F1)
+UPDATE chess_match SET finish = '2025-02-08 11:00:00' WHERE id = 305; -- pierde 4 (F2)
+UPDATE chess_match SET finish = '2024-12-15 10:40:00' WHERE id = 304; -- pierde 6 (F1, viejo)

@@ -293,18 +293,17 @@ al menos una vez, de manera que todas las librerías de Node necesarias estén i
 
 ## 🧩 Ejercicio 4 – Consulta compleja en GameAnalysisRepository (2 puntos)
 
-Modifique la consulta `findPlayersWithWinRatioBelow` en `GameAnalysisRepository`.
+Modifique la consulta `findPlayersLosingMatches` en `GameAnalysisRepository`.
 La signatura de la consulta es la siguiente:
 
 ```java
-Set<User> findPlayersWithWinRatioBelow(
+Set<User> findPlayersLosingMatches(
     Set<Federation> federations,
     LocalDate from,
-    double ratio
+    int numberOfMatchesLost
 )
 ```
-
- Debe devolver todos los usuarios que, en partidas de eventos de las federaciones indicadas, a partir de la fecha dada, presenten un porcentaje de partidas ganadas menor al límite indicado. 
+Debe devolver todos los usuarios que, en partidas de eventos de las federaciones indicadas, a partir de la fecha dada, presenten un número de partidas perdidas mayor o igual al límite indicado en orden descendiente por número de partidas perdidas (para determinar si el usuario ha perdido la partida debe cumplirse que el instante de fin de la partida no sea nulo y que el atributo winner de la partida donde participa el jugador no sea nulo ni el propio jugador, sino su contrincante). 
 
 
 ## 🧩 Ejercicio 5 – Creación de pruebas unitarias para el algoritmo de recomendación de entrenamiento (2 puntos).

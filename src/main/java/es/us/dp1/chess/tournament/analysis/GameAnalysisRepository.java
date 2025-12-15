@@ -13,9 +13,9 @@ import java.util.Set;
 public interface GameAnalysisRepository extends CrudRepository<ChessMatch, Integer> {
 
     @Query("select u from User u")
-    Set<User> findPlayersWithWinRatioBelow(
+    Set<User> findPlayersLosingMatches(
             @Param("federations") Set<Federation> federations,
             @Param("from") LocalDateTime from,
-            @Param("ratio") double ratio
+            @Param("numberOfMatchesLost") int numberOfMatchesLost
         );
 }

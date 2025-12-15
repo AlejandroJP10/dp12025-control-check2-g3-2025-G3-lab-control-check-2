@@ -1,12 +1,9 @@
 package es.us.dp1.chess.tournament;
-
+import static org.junit.jupiter.api.Assertions.*;
 import java.time.LocalDateTime;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
@@ -26,73 +23,102 @@ public class Test4 extends ReflexiveTest {
     private EntityManager entityManager;
 
     @Test
-    void test4PlayersBelowRatioReturned() {    
-        assertNotNull(gameRepository, "GameRepository should be available for querying players with low win ratio");
+    void test4FindPlayersLosingMatches_expectedPlayersReturnedWithUpdatedSeed() {
+        assertNotNull(gameRepository,
+            "GameAnalysisRepository should be available for querying players losing matches");
 
         Federation fed1 = entityManager.find(Federation.class, 1);
         Federation fed2 = entityManager.find(Federation.class, 2);
         assertNotNull(fed1, "Federation 1 should exist in initial data");
         assertNotNull(fed2, "Federation 2 should exist in initial data");
 
-        // 1) Solo federación 1, desde 2025-02-01, ratio 0.3 -> solo el jugador 5 (ratio 0.0)
-        Set<User> onlyFed1Below03 = gameRepository.findPlayersWithWinRatioBelow(
+        /*         
+         *
+         * Therefore:
+         *   - Fed1, from 2025-02-01: losses -> player4=2 (302,306), player5=1 (303)
+         *   - Fed2, from 2025-02-01: losses -> player4=1 (305)
+         *   - Fed1+Fed2, from 2025-02-01: losses -> player4=3 (302,306,305), player5=1 (303)
+         *   - Fed1+Fed2, from 2020-02-01: losses -> player4=3, player5=1, player6=1 (304)
+         */
+
+        // 1) Solo federación 1, desde 2025-02-01, >= 1 derrota -> {4,5}
+        Set<User> fed1From2025Min1 = gameRepository.findPlayersLosingMatches(
             Set.of(fed1),
-            LocalDateTime.of(2025, 2, 1, 0, 0, 0),
-            0.3
+            LocalDateTime.of(2025, 2, 1,0,0,0),
+            1
         );
 
-        assertEquals(1, onlyFed1Below03.size(),
-            "With federation 1 and ratio 0.3, only player 5 should be below the threshold");
-        Integer onlyFed1Below03Id = onlyFed1Below03.iterator().next().getId();
-        assertEquals(5, onlyFed1Below03Id,
-            "Player 5 should be the only player below 0.3 in federation 1 from 2025-02-01");
+        Set<Integer> fed1From2025Min1Ids = fed1From2025Min1.stream()
+            .map(User::getId)
+            .collect(Collectors.toSet());
 
-        // 2) Solo federación 1, desde 2025-02-01, ratio 0.4 -> jugadores 4 (~0.33) y 5 (0.0)
-        Set<User> onlyFed1Below04 = gameRepository.findPlayersWithWinRatioBelow(
+        assertEquals(Set.of(4, 5), fed1From2025Min1Ids,
+            "Fed1 from 2025-02-01 with >=1 loss should return players 4 and 5");
+
+        // 2) Solo federación 1, desde 2025-02-01, >= 2 derrotas -> {4}
+        Set<User> fed1From2025Min2 = gameRepository.findPlayersLosingMatches(
             Set.of(fed1),
-            LocalDateTime.of(2025, 2, 1, 0, 0, 0),
-            0.4
+            LocalDateTime.of(2025, 2, 1,0,0,0),
+            2
         );
 
-        Set<Integer> onlyFed1Below04Ids = onlyFed1Below04.stream()
+        Set<Integer> fed1From2025Min2Ids = fed1From2025Min2.stream()
             .map(User::getId)
             .collect(Collectors.toSet());
 
-        assertEquals(2, onlyFed1Below04Ids.size(),
-            "With federation 1 and ratio 0.4, players 4 and 5 should be below the threshold");
-        assertTrue(onlyFed1Below04Ids.containsAll(Set.of(4, 5)),
-            "Players with ids 4 and 5 should be flagged when ratio is 0.4 for federation 1");
+        assertEquals(Set.of(4), fed1From2025Min2Ids,
+            "Fed1 from 2025-02-01 with >=2 losses should return only player 4");
 
-        // 3) Federaciones 1 y 2, desde 2025-02-01, ratio 0.3 -> solo el jugador 4 (0.25).
-        Set<User> bothFederationsBelow03 = gameRepository.findPlayersWithWinRatioBelow(
+        // 3) Solo federación 2, desde 2025-02-01, >= 1 derrota -> {4}
+        Set<User> fed2From2025Min1 = gameRepository.findPlayersLosingMatches(
+            Set.of(fed2),
+            LocalDateTime.of(2025, 2, 1,0,0,0),
+            1
+        );
+
+        Set<Integer> fed2From2025Min1Ids = fed2From2025Min1.stream()
+            .map(User::getId)
+            .collect(Collectors.toSet());
+
+        assertEquals(Set.of(4), fed2From2025Min1Ids,
+            "Fed2 from 2025-02-01 with >=1 loss should return only player 4");
+
+        // 4) Federaciones 1 y 2, desde 2025-02-01, >= 2 derrotas -> {4} (porque 4 tiene 3)
+        Set<User> bothFrom2025Min2 = gameRepository.findPlayersLosingMatches(
             Set.of(fed1, fed2),
-            LocalDateTime.of(2025, 2, 1, 0, 0, 0),
-            0.3
+            LocalDateTime.of(2025, 2, 1,0,0,0),
+            2
         );
 
-        Set<Integer> bothFederationsBelow03Ids = bothFederationsBelow03.stream()
+        Set<Integer> bothFrom2025Min2Ids = bothFrom2025Min2.stream()
             .map(User::getId)
             .collect(Collectors.toSet());
 
-        assertEquals(1, bothFederationsBelow03Ids.size(),
-            "With federations 1 and 2 and ratio 0.3, only player 4 should be below the threshold");
-        assertTrue(bothFederationsBelow03Ids.contains(4),
-            "Player with id 4 should be flagged when considering federations 1 and 2 from 2025-02-01 and ratio 0.3");
+        assertEquals(Set.of(4), bothFrom2025Min2Ids,
+            "Fed1+Fed2 from 2025-02-01 with >=2 losses should return only player 4");
 
-        // 4) Federaciones 1 y 2, desde 2020-02-01 (incluye la partida 304), ratio 0.3 -> también solo jugador 4.
-        Set<User> bothFederationsFrom2020Below03 = gameRepository.findPlayersWithWinRatioBelow(
+        // 5) Federaciones 1 y 2, desde 2020-02-01 (incluye match 304), >= 1 derrota -> {4,5,6}
+        Set<User> bothFrom2020Min1 = gameRepository.findPlayersLosingMatches(
             Set.of(fed1, fed2),
-            LocalDateTime.of(2020, 2, 1, 0, 0, 0),
-            0.3
+            LocalDateTime.of(2020, 2, 1,0,0,0),
+            1
         );
 
-        Set<Integer> bothFederationsFrom2020Below03Ids = bothFederationsFrom2020Below03.stream()
+        Set<Integer> bothFrom2020Min1Ids = bothFrom2020Min1.stream()
             .map(User::getId)
             .collect(Collectors.toSet());
 
-        assertEquals(1, bothFederationsFrom2020Below03Ids.size(),
-            "With federations 1 and 2 from 2020-02-01 and ratio 0.3, only player 4 should be below the threshold");
-        assertTrue(bothFederationsFrom2020Below03Ids.contains(4),
-            "Player with id 4 should remain the only one below 0.3 when including earlier matches");
+        assertEquals(Set.of(4, 5, 6), bothFrom2020Min1Ids,
+            "Fed1+Fed2 from 2020-02-01 with >=1 loss should return players 4, 5 and 6");
+
+        // 6) Control negativo: federación 1 desde 2025-02-01, >= 3 derrotas -> vacío (4 tiene 2 en fed1)
+        Set<User> fed1From2025Min3 = gameRepository.findPlayersLosingMatches(
+            Set.of(fed1),
+            LocalDateTime.of(2025, 2, 1,0,0,0),
+            3
+        );
+
+        assertTrue(fed1From2025Min3.isEmpty(),
+            "Fed1 from 2025-02-01 with >=3 losses should be empty because player 4 has only 2 losses in fed1");
     }
 }
