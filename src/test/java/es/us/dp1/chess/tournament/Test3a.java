@@ -34,6 +34,7 @@ public class Test3a {
     @WithMockUser(authorities = "ADMIN")
     void test3aGameAnalysisReturnsData() throws Exception {
         ChessMatch match = Test1a.createMatch();
+        match.setId(5);
         String eventName="Test Event";
         ChessEvent event=new ChessEvent();
         Commentary commentary=Test1a.createValidCommentary(null);
