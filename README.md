@@ -270,7 +270,7 @@ Modificar el componente `frontend/src/games/analysis/index.js` para que:
 Reciba un id como propiedad (con nombre gameId), y haga una petición `GET` a `/api/v1/games/{gameId}/analysis`.
 
 
-El componente debe mostrar un título `<h1>` con el texto 'Game analysis - <Nombre del Evento>', donde el nombre del evento corresponde con la propiedad event del análisis proporcionado por la API.
+El componente debe mostrar un título `<h1>` con el texto 'Game analysis - \<Nombre del Evento\>', donde el nombre del evento corresponde con la propiedad event del análisis proporcionado por la API.
 
 Además el componente debe mostrar dos tablas (con reactstrap), una para mostrar los comentarios realizados por humanos y otra para mostrar las evaluaciones generadas por motores de ajedrez o IAs. Las tablas deben mostrarse en ese orden, y si no existen comentarios o evaluaciones la tabla correspondiente no debe mostrarse.
 
