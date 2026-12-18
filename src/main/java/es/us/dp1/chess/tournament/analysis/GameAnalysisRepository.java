@@ -12,7 +12,7 @@ import java.util.Set;
 
 public interface GameAnalysisRepository extends CrudRepository<ChessMatch, Integer> {
 
-    @Query("select u from User u")
+    
     Set<User> findPlayersLosingMatches(
             @Param("federations") Set<Federation> federations,
             @Param("from") LocalDateTime from,
